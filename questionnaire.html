@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCI PRO-CTCAE Symptom Survey</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a2a3a;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: #1b4d7a;
+      color: white;
+      padding: 30px 35px;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    header p.subtitle {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    /* Language switcher */
+    .lang-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .lang-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+      padding: 6px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .lang-btn.active {
+      background: white;
+      color: #1b4d7a;
+      border-color: white;
+    }
+
+    .intro {
+      background: #e8f0fe;
+      border-left: 4px solid #1b4d7a;
+      padding: 18px 22px;
+      font-size: 0.95rem;
+      color: #2c3e50;
+    }
+
+    form {
+      background: white;
+      padding: 0;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .question-block {
+      padding: 24px 35px;
+      border-bottom: 1px solid #e9eef3;
+    }
+
+    .question-block:last-of-type {
+      border-bottom: none;
+    }
+
+    .question-number {
+      display: inline-block;
+      background: #1b4d7a;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #1a2a3a;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 2px solid #e0e6ed;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.95rem;
+    }
+
+    .option-label:hover {
+      background: #f0f6ff;
+      border-color: #a8c4e0;
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: #1b4d7a;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .option-label.selected {
+      background: #e8f0fe;
+      border-color: #1b4d7a;
+    }
+
+    .section-title {
+      background: #2c6fa0;
+      color: white;
+      padding: 14px 35px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .other-symptoms-area {
+      padding: 24px 35px;
+      border-bottom: 1px solid #e9eef3;
+    }
+
+    .symptom-input-group {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .symptom-input-group.visible {
+      display: block;
+    }
+
+    .symptom-entry {
+      background: #f8fafc;
+      border: 1px solid #e0e6ed;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .symptom-entry label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .symptom-entry input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #d0d8e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .symptom-entry input[type="text"]:focus {
+      border-color: #1b4d7a;
+    }
+
+    .add-symptom-btn {
+      background: none;
+      border: 2px dashed #a8b8c8;
+      border-radius: 8px;
+      padding: 12px;
+      width: 100%;
+      color: #5a7a9a;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .add-symptom-btn:hover {
+      border-color: #1b4d7a;
+      color: #1b4d7a;
+      background: #f0f6ff;
+    }
+
+    .submit-area {
+      padding: 24px 35px;
+      text-align: center;
+    }
+
+    .submit-btn {
+      background: #1b4d7a;
+      color: white;
+      border: none;
+      padding: 14px 50px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: #143d62;
+    }
+
+    .question-block.unanswered {
+      background: #fff8f8;
+      border-left: 3px solid #e74c3c;
+    }
+
+    .error-msg {
+      color: #e74c3c;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .results-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .results-overlay.visible {
+      display: flex;
+    }
+
+    .results-box {
+      background: white;
+      border-radius: 12px;
+      padding: 35px;
+      max-width: 550px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+
+    .results-box h2 {
+      color: #1b4d7a;
+      margin-bottom: 18px;
+    }
+
+    .results-box table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .results-box th, .results-box td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e9eef3;
+    }
+
+    .results-box th {
+      background: #f0f4f8;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      margin-top: 20px;
+      background: #1b4d7a;
+      color: white;
+      border: none;
+      padding: 10px 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      header, .question-block, .other-symptoms-area, .submit-area, .section-title {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .lang-switcher { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 id="headerTitle">NCI PRO-CTCAE&reg; Symptom Survey</h1>
+    <p class="subtitle" id="headerSubtitle">Item subset derived from PRO-CTCAE&reg; Item Library Version 1.0</p>
+    <div class="lang-switcher">
+      <button type="button" class="lang-btn active" onclick="switchLang('en')">English</button>
+      <button type="button" class="lang-btn" onclick="switchLang('zh')">&#20013;&#25991;</button>
+      <button type="button" class="lang-btn" onclick="switchLang('tl')">Filipino</button>
+    </div>
+  </header>
+
+  <form id="surveyForm" novalidate>
+    <div class="intro" id="introText"></div>
+
+    <!-- Question 1a -->
+    <div class="question-block" data-required="true" data-qid="q1a">
+      <span class="question-number">1a</span>
+      <p class="question-text" id="qtext_q1a"></p>
+      <div class="options" id="opts_q1a"></div>
+      <p class="error-msg" id="err_q1a"></p>
+    </div>
+
+    <!-- Question 2a -->
+    <div class="question-block" data-required="true" data-qid="q2a">
+      <span class="question-number">2a</span>
+      <p class="question-text" id="qtext_q2a"></p>
+      <div class="options" id="opts_q2a"></div>
+      <p class="error-msg" id="err_q2a"></p>
+    </div>
+
+    <!-- Question 3a -->
+    <div class="question-block" data-required="true" data-qid="q3a">
+      <span class="question-number">3a</span>
+      <p class="question-text" id="qtext_q3a"></p>
+      <div class="options" id="opts_q3a"></div>
+      <p class="error-msg" id="err_q3a"></p>
+    </div>
+
+    <!-- Question 3b -->
+    <div class="question-block" data-required="true" data-qid="q3b">
+      <span class="question-number">3b</span>
+      <p class="question-text" id="qtext_q3b"></p>
+      <div class="options" id="opts_q3b"></div>
+      <p class="error-msg" id="err_q3b"></p>
+    </div>
+
+    <!-- Question 4a -->
+    <div class="question-block" data-required="true" data-qid="q4a">
+      <span class="question-number">4a</span>
+      <p class="question-text" id="qtext_q4a"></p>
+      <div class="options" id="opts_q4a"></div>
+      <p class="error-msg" id="err_q4a"></p>
+    </div>
+
+    <!-- Question 5a -->
+    <div class="question-block" data-required="true" data-qid="q5a">
+      <span class="question-number">5a</span>
+      <p class="question-text" id="qtext_q5a"></p>
+      <div class="options" id="opts_q5a"></div>
+      <p class="error-msg" id="err_q5a"></p>
+    </div>
+
+    <!-- Question 6a -->
+    <div class="question-block" data-required="true" data-qid="q6a">
+      <span class="question-number">6a</span>
+      <p class="question-text" id="qtext_q6a"></p>
+      <div class="options" id="opts_q6a"></div>
+      <p class="error-msg" id="err_q6a"></p>
+    </div>
+
+    <!-- Other Symptoms Section -->
+    <div class="section-title" id="sectionOther"></div>
+
+    <div class="other-symptoms-area">
+      <p class="question-text" id="otherQuestion"></p>
+      <div class="options" style="margin-bottom: 10px;" id="opts_otherYN"></div>
+
+      <div class="symptom-input-group" id="symptomGroup">
+        <div class="symptom-entry" id="symptomEntry1">
+          <label id="symptomLabel1"></label>
+          <input type="text" name="symptom1_name" id="symptomInput1">
+          <p style="font-weight:600; font-size:0.9rem; margin-bottom:8px;" id="symptomSevText1"></p>
+          <div class="options" id="opts_symptom1_sev"></div>
+        </div>
+        <button type="button" class="add-symptom-btn" id="addSymptomBtn"></button>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="submit-btn" id="submitBtn"></button>
+    </div>
+  </form>
+</div>
+
+<!-- Results modal -->
+<div class="results-overlay" id="resultsOverlay">
+  <div class="results-box">
+    <h2 id="resultsTitle"></h2>
+    <p style="margin-bottom:14px; color:#555;" id="resultsDesc"></p>
+    <table id="resultsTable">
+      <thead><tr><th id="thQuestion"></th><th id="thResponse"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="close-btn" id="closeBtn" onclick="document.getElementById('resultsOverlay').classList.remove('visible')"></button>
+  </div>
+</div>
+
+<script>
+  // ==================== TRANSLATIONS ====================
+  const T = {
+    en: {
+      title: 'NCI PRO-CTCAE\u00AE Symptom Survey',
+      subtitle: 'Item subset derived from PRO-CTCAE\u00AE Item Library Version 1.0',
+      intro: 'As individuals go through treatment for their cancer they sometimes experience different symptoms and side effects. For each question, please select the <strong>one response</strong> that best describes your experiences <strong>over the past 7 days</strong>.',
+      errorMsg: 'Please select an answer.',
+      sectionOther: 'OTHER SYMPTOMS',
+      otherQuestion: 'Do you have any other symptoms that you wish to report?',
+      otherYes: 'Yes',
+      otherNo: 'No',
+      symptomLabel: 'Symptom',
+      symptomPlaceholder: 'Describe your symptom...',
+      symptomSevText: 'In the last 7 days, what was the SEVERITY of this symptom at its worst?',
+      addSymptom: '+ Add another symptom',
+      submitBtn: 'Submit Survey',
+      resultsTitle: 'Survey Submitted',
+      resultsDesc: 'Thank you for completing the survey. Here is a summary of your responses:',
+      thQuestion: 'Question',
+      thResponse: 'Response',
+      closeBtn: 'Close',
+      questions: {
+        q1a: { text: 'In the last 7 days, what was the SEVERITY of your DRY MOUTH at its worst?', options: ['None','Mild','Moderate','Severe','Very severe'] },
+        q2a: { text: 'In the last 7 days, what was the SEVERITY of your DIFFICULTY SWALLOWING at its worst?', options: ['None','Mild','Moderate','Severe','Very severe'] },
+        q3a: { text: 'In the last 7 days, what was the SEVERITY of your MOUTH OR THROAT SORES at their worst?', options: ['None','Mild','Moderate','Severe','Very severe'] },
+        q3b: { text: 'In the last 7 days, how much did MOUTH OR THROAT SORES INTERFERE with your usual or daily activities?', options: ['Not at all','A little bit','Somewhat','Quite a bit','Very much'] },
+        q4a: { text: 'In the last 7 days, what was the SEVERITY of SKIN CRACKING AT THE CORNERS OF YOUR MOUTH at its worst?', options: ['None','Mild','Moderate','Severe','Very severe'] },
+        q5a: { text: 'In the last 7 days, did you have any VOICE CHANGES?', options: ['Yes','No'] },
+        q6a: { text: 'In the last 7 days, what was the SEVERITY of your HOARSE VOICE at its worst?', options: ['None','Mild','Moderate','Severe','Very severe'] }
+      },
+      sevOptions: ['None','Mild','Moderate','Severe','Very severe'],
+      resultLabels: {
+        q1a: '1a. Dry Mouth (Severity)',
+        q2a: '2a. Difficulty Swallowing (Severity)',
+        q3a: '3a. Mouth/Throat Sores (Severity)',
+        q3b: '3b. Mouth/Throat Sores (Interference)',
+        q4a: '4a. Skin Cracking at Corners of Mouth (Severity)',
+        q5a: '5a. Voice Changes',
+        q6a: '6a. Hoarse Voice (Severity)',
+        otherYN: 'Other Symptoms?'
+      }
+    },
+
+    zh: {
+      title: 'NCI PRO-CTCAE\u00AE \u75C7\u72B6\u8C03\u67E5',
+      subtitle: '\u6765\u81EA PRO-CTCAE\u00AE \u9879\u76EE\u5E93 1.0 \u7248\u7684\u5B50\u96C6',
+      intro: '\u75C5\u4EBA\u8FDB\u884C\u764C\u75C7\u6CBB\u7597\u65F6\uFF0C\u4F1A\u7ECF\u5386\u4E0D\u540C\u75C7\u72B6\u548C\u526F\u4F5C\u7528\u3002\u8BF7\u4ED4\u7EC6\u9605\u8BFB\u4EE5\u4E0B\u95EE\u9898\uFF0C\u5E76\u9009\u62E9\u4E00\u4E2A\u6700\u80FD\u51C6\u786E\u63CF\u8FF0\u4F60<strong>\u8FC7\u53BB\u4E03\u5929</strong>\u7684\u7ECF\u5386\u7684\u7B54\u6848\u3002',
+      errorMsg: '\u8BF7\u9009\u62E9\u4E00\u4E2A\u7B54\u6848\u3002',
+      sectionOther: '\u5176\u4ED6\u75C7\u72B6',
+      otherQuestion: '\u9664\u4E86\u4EE5\u4E0A\u75C7\u72B6\uFF0C\u4F60\u662F\u5426\u6709\u5176\u4ED6\u75C7\u72B6\u5E0C\u671B\u544A\u8BC9\u6211\u4EEC\uFF1F',
+      otherYes: '\u662F',
+      otherNo: '\u5426',
+      symptomLabel: '\u75C7\u72B6',
+      symptomPlaceholder: '\u8BF7\u63CF\u8FF0\u4F60\u7684\u75C7\u72B6...',
+      symptomSevText: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u8FD9\u75C7\u72B6\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A',
+      addSymptom: '+ \u6DFB\u52A0\u53E6\u4E00\u4E2A\u75C7\u72B6',
+      submitBtn: '\u63D0\u4EA4\u8C03\u67E5',
+      resultsTitle: '\u8C03\u67E5\u5DF2\u63D0\u4EA4',
+      resultsDesc: '\u611F\u8C22\u60A8\u5B8C\u6210\u8C03\u67E5\u3002\u4EE5\u4E0B\u662F\u60A8\u7684\u56DE\u7B54\u6458\u8981\uFF1A',
+      thQuestion: '\u95EE\u9898',
+      thResponse: '\u56DE\u7B54',
+      closeBtn: '\u5173\u95ED',
+      questions: {
+        q1a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u53E3\u5E72\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'] },
+        q2a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u541E\u54BD\u56F0\u96BE\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'] },
+        q3a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u53E3\u8154\u6E83\u75A1\u6216\u5589\u5499\u75BC\u75DB\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'] },
+        q3b: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u53E3\u8154\u6E83\u75A1\u6216\u5589\u5499\u75BC\u75DB\u5F71\u54CD\u4F60\u65E5\u5E38\u6D3B\u52A8\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u5C11\u8BB8','\u6709\u4E9B','\u86EE\u591A','\u5F88\u591A'] },
+        q4a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u5634\u89D2\u76AE\u80A4\u5F00\u88C2\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'] },
+        q5a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u4F60\u7684\u58F0\u7EBF\uFF08\u58F0\u97F3\uFF09\u662F\u5426\u6709\u4EFB\u4F55\u53D8\u5316\uFF1A', options: ['\u662F','\u5426'] },
+        q6a: { text: '\u5728\u8FC7\u53BB\u76847\u5929\u91CC\uFF0C\u58F0\u97F3\u6C99\u54D1\u5728\u6700\u4E25\u91CD\u65F6\u7684\u7A0B\u5EA6\uFF1A', options: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'] }
+      },
+      sevOptions: ['\u6CA1\u6709','\u8F7B\u5FAE','\u4E2D\u5EA6','\u4E25\u91CD','\u5F88\u4E25\u91CD'],
+      resultLabels: {
+        q1a: '1a. \u53E3\u5E72\uFF08\u4E25\u91CD\u7A0B\u5EA6\uFF09',
+        q2a: '2a. \u541E\u54BD\u56F0\u96BE\uFF08\u4E25\u91CD\u7A0B\u5EA6\uFF09',
+        q3a: '3a. \u53E3\u8154/\u5589\u5499\u6E83\u75A1\uFF08\u4E25\u91CD\u7A0B\u5EA6\uFF09',
+        q3b: '3b. \u53E3\u8154/\u5589\u5499\u6E83\u75A1\uFF08\u5F71\u54CD\u7A0B\u5EA6\uFF09',
+        q4a: '4a. \u5634\u89D2\u76AE\u80A4\u5F00\u88C2\uFF08\u4E25\u91CD\u7A0B\u5EA6\uFF09',
+        q5a: '5a. \u58F0\u97F3\u53D8\u5316',
+        q6a: '6a. \u58F0\u97F3\u6C99\u54D1\uFF08\u4E25\u91CD\u7A0B\u5EA6\uFF09',
+        otherYN: '\u5176\u4ED6\u75C7\u72B6\uFF1F'
+      }
+    },
+
+    tl: {
+      title: 'NCI PRO-CTCAE\u00AE Pagsusurvey sa Sintomas',
+      subtitle: 'Subset mula sa PRO-CTCAE\u00AE Item Library Version 1.0',
+      intro: 'Habang ang mga indibidwal ay sumasailalim sa paggamot ng kanilang kanser, paminsan-minsan ay nakakaranas sila ng mga iba\'t ibang sintomas at mga di inaasahang nakakapinsalang epekto ng mga gamot. Para sa bawat tanong, pakipili ang <strong>isang sagot</strong> na pinakamagandang naglalarawan ng iyong mga karanasan <strong>nitong nakaraang 7 araw</strong>.',
+      errorMsg: 'Pakipili ang isang sagot.',
+      sectionOther: 'MGA IBANG SINTOMAS',
+      otherQuestion: 'May mga iba ka bang sintomas na nais mong iulat?',
+      otherYes: 'Oo',
+      otherNo: 'Wala',
+      symptomLabel: 'Sintomas',
+      symptomPlaceholder: 'Ilarawan ang iyong sintomas...',
+      symptomSevText: 'Nitong nakaraang 7 araw, gaano ang TINDI ng PINAKAMATINDI ng sintomas na ito?',
+      addSymptom: '+ Magdagdag ng isa pang sintomas',
+      submitBtn: 'Isumite ang Survey',
+      resultsTitle: 'Naisumite na ang Survey',
+      resultsDesc: 'Salamat sa pagkumpleto ng survey. Narito ang buod ng iyong mga sagot:',
+      thQuestion: 'Tanong',
+      thResponse: 'Sagot',
+      closeBtn: 'Isara',
+      questions: {
+        q1a: { text: 'Nitong nakaraang 7 araw, gaano ang TINDI ng iyong PINAKAMATINDING PANUNUYO NG BIBIG?', options: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'] },
+        q2a: { text: 'Nitong nakaraang 7 araw, gaano ang TINDI ng iyong PINAKAMATINDING HIRAP SA PAGLUNOK?', options: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'] },
+        q3a: { text: 'Nitong nakaraang 7 araw, gaano ang TINDI ng mga PINAKAMATINDING SUGAT sa iyong BIBIG/LALAMUNAN?', options: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'] },
+        q3b: { text: 'Nitong nakaraang 7 araw, gaano NAKAGAMBALA ang mga SUGAT SA BIBIG O LALAMUNAN sa iyong karaniwan o araw-araw na mga aktibidad?', options: ['Hinding-hindi','Kaunti','Medyo','Masyado','Labis'] },
+        q4a: { text: 'Nitong nakaraang 7 araw, gaano ang TINDI ng PINAKAMATINDING PAGBITAK-BITAK NG BALAT SA MGA DULO NG IYONG MGA LABI?', options: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'] },
+        q5a: { text: 'Nitong nakaraang 7 araw, nagkaroon ka ba ng anumang PAGBABAGO SA BOSES?', options: ['Oo','Hindi'] },
+        q6a: { text: 'Nitong nakaraang 7 araw, gaano ang TINDI ng PINAKAMATINDING PAMAMAOS ng iyong BOSES?', options: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'] }
+      },
+      sevOptions: ['Wala','Banayad','Katamtaman','Matindi','Napakatindi'],
+      resultLabels: {
+        q1a: '1a. Panunuyo ng Bibig (Tindi)',
+        q2a: '2a. Hirap sa Paglunok (Tindi)',
+        q3a: '3a. Sugat sa Bibig/Lalamunan (Tindi)',
+        q3b: '3b. Sugat sa Bibig/Lalamunan (Pagkagambala)',
+        q4a: '4a. Pagbitak-bitak ng Balat sa Labi (Tindi)',
+        q5a: '5a. Pagbabago sa Boses',
+        q6a: '6a. Pamamaos ng Boses (Tindi)',
+        otherYN: 'Mga Ibang Sintomas?'
+      }
+    }
+  };
+
+  // ==================== STATE ====================
+  let currentLang = 'en';
+  let symptomCount = 1;
+  const questionIds = ['q1a','q2a','q3a','q3b','q4a','q5a','q6a'];
+
+  // ==================== RENDER FUNCTIONS ====================
+  function buildOptions(containerId, name, options) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    options.forEach(opt => {
+      const lbl = document.createElement('label');
+      lbl.className = 'option-label';
+      // Preserve checked state
+      const wasChecked = document.querySelector(`input[name="${name}"][value="${opt}"]:checked`);
+      lbl.innerHTML = `<input type="radio" name="${name}" value="${opt}"> ${opt}`;
+      if (wasChecked) {
+        lbl.querySelector('input').checked = true;
+        lbl.classList.add('selected');
+      }
+      container.appendChild(lbl);
+    });
+    bindRadioHighlight(container);
+  }
+
+  function buildOtherYN() {
+    const lang = T[currentLang];
+    const container = document.getElementById('opts_otherYN');
+    const prevVal = document.querySelector('input[name="otherYN"]:checked');
+    container.innerHTML = `
+      <label class="option-label"><input type="radio" name="otherYN" value="Yes" id="otherYes"> ${lang.otherYes}</label>
+      <label class="option-label"><input type="radio" name="otherYN" value="No" id="otherNo"> ${lang.otherNo}</label>
+    `;
+    if (prevVal) {
+      const radio = container.querySelector(`input[value="${prevVal.value}"]`);
+      if (radio) { radio.checked = true; radio.closest('.option-label').classList.add('selected'); }
+    }
+    bindRadioHighlight(container);
+    document.getElementById('otherYes').addEventListener('change', () => {
+      document.getElementById('symptomGroup').classList.add('visible');
+    });
+    document.getElementById('otherNo').addEventListener('change', () => {
+      document.getElementById('symptomGroup').classList.remove('visible');
+    });
+  }
+
+  function rebuildSymptomEntries() {
+    const lang = T[currentLang];
+    for (let i = 1; i <= symptomCount; i++) {
+      const label = document.getElementById(`symptomLabel${i}`);
+      const input = document.getElementById(`symptomInput${i}`);
+      const sevText = document.getElementById(`symptomSevText${i}`);
+      if (label) label.textContent = `${lang.symptomLabel} ${i}`;
+      if (input) input.placeholder = lang.symptomPlaceholder;
+      if (sevText) sevText.textContent = lang.symptomSevText;
+      buildOptions(`opts_symptom${i}_sev`, `symptom${i}_sev`, lang.sevOptions);
+    }
+    document.getElementById('addSymptomBtn').textContent = lang.addSymptom;
+  }
+
+  function addSymptomEntry() {
+    if (symptomCount >= 5) return;
+    symptomCount++;
+    const lang = T[currentLang];
+    const entry = document.createElement('div');
+    entry.className = 'symptom-entry';
+    entry.id = `symptomEntry${symptomCount}`;
+    entry.innerHTML = `
+      <label id="symptomLabel${symptomCount}">${lang.symptomLabel} ${symptomCount}</label>
+      <input type="text" name="symptom${symptomCount}_name" id="symptomInput${symptomCount}" placeholder="${lang.symptomPlaceholder}">
+      <p style="font-weight:600; font-size:0.9rem; margin-bottom:8px;" id="symptomSevText${symptomCount}">${lang.symptomSevText}</p>
+      <div class="options" id="opts_symptom${symptomCount}_sev"></div>
+    `;
+    const btn = document.getElementById('addSymptomBtn');
+    btn.parentNode.insertBefore(entry, btn);
+    buildOptions(`opts_symptom${symptomCount}_sev`, `symptom${symptomCount}_sev`, lang.sevOptions);
+    if (symptomCount >= 5) btn.style.display = 'none';
+  }
+
+  function bindRadioHighlight(container) {
+    container.querySelectorAll('input[type=radio]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        container.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+        radio.closest('.option-label').classList.add('selected');
+        const block = radio.closest('.question-block');
+        if (block) {
+          block.classList.remove('unanswered');
+          const errMsg = block.querySelector('.error-msg');
+          if (errMsg) errMsg.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // ==================== SWITCH LANGUAGE ====================
+  function switchLang(lang) {
+    currentLang = lang;
+    const t = T[lang];
+
+    // Header
+    document.getElementById('headerTitle').innerHTML = t.title;
+    document.getElementById('headerSubtitle').textContent = t.subtitle;
+    document.getElementById('introText').innerHTML = t.intro;
+
+    // Language buttons
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="switchLang('${lang}')"]`).classList.add('active');
+
+    // Questions
+    questionIds.forEach(qid => {
+      document.getElementById(`qtext_${qid}`).textContent = t.questions[qid].text;
+      document.getElementById(`err_${qid}`).textContent = t.errorMsg;
+      buildOptions(`opts_${qid}`, qid, t.questions[qid].options);
+    });
+
+    // Other symptoms section
+    document.getElementById('sectionOther').textContent = t.sectionOther;
+    document.getElementById('otherQuestion').textContent = t.otherQuestion;
+    buildOtherYN();
+    rebuildSymptomEntries();
+
+    // Submit & results
+    document.getElementById('submitBtn').textContent = t.submitBtn;
+    document.getElementById('resultsTitle').textContent = t.resultsTitle;
+    document.getElementById('resultsDesc').textContent = t.resultsDesc;
+    document.getElementById('thQuestion').textContent = t.thQuestion;
+    document.getElementById('thResponse').textContent = t.thResponse;
+    document.getElementById('closeBtn').textContent = t.closeBtn;
+
+    // Set html lang attribute
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang === 'tl' ? 'tl' : 'en';
+  }
+
+  // ==================== FORM SUBMIT ====================
+  document.getElementById('surveyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = T[currentLang];
+
+    let valid = true;
+    document.querySelectorAll('.question-block[data-required="true"]').forEach(block => {
+      const qid = block.dataset.qid;
+      const answered = document.querySelector(`input[name="${qid}"]:checked`);
+      if (!answered) {
+        block.classList.add('unanswered');
+        block.querySelector('.error-msg').style.display = 'block';
+        if (valid) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        valid = false;
+      }
+    });
+
+    if (!valid) return;
+
+    const tbody = document.querySelector('#resultsTable tbody');
+    tbody.innerHTML = '';
+    const form = document.getElementById('surveyForm');
+
+    Object.keys(t.resultLabels).forEach(name => {
+      const checked = form.querySelector(`input[name="${name}"]:checked`);
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${t.resultLabels[name]}</td><td>${checked ? checked.value : '\u2014'}</td>`;
+      tbody.appendChild(row);
+    });
+
+    for (let i = 1; i <= symptomCount; i++) {
+      const nameInput = form.elements[`symptom${i}_name`];
+      const sevRadio = form.querySelector(`input[name="symptom${i}_sev"]:checked`);
+      if (nameInput && nameInput.value.trim()) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${t.symptomLabel}: ${nameInput.value.trim()}</td><td>${sevRadio ? sevRadio.value : '\u2014'}</td>`;
+        tbody.appendChild(row);
+      }
+    }
+
+    document.getElementById('resultsOverlay').classList.add('visible');
+  });
+
+  // ==================== ADD SYMPTOM BUTTON ====================
+  document.getElementById('addSymptomBtn').addEventListener('click', addSymptomEntry);
+
+  // ==================== INIT ====================
+  switchLang('en');
+</script>
+
+</body>
+</html>
